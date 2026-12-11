@@ -123,5 +123,29 @@ searchInput.addEventListener('input', () => {
   render();
 });
 
+// ===== Кнопки на карточке: делегирование =====
+tasksList.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-action]');
+
+  if (btn === null) return;
+
+  const id = Number(btn.closest('.card').dataset.id);
+
+  const task = state.tasks.find((item) => item.id === id);
+
+  if (!task) return;
+
+  if (btn.dataset.action === 'toggle') {
+    task.done = !task.done;
+  }
+
+  if (btn.dataset.action === 'delete') {
+    state.tasks = state.tasks.filter((item) => item.id !== id);
+    showToast(`Удалено: ${task.title}`);
+  }
+
+  render();
+});
+
 // ===== Запуск =====
 render();
