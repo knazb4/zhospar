@@ -219,6 +219,43 @@ function load() {
   console.log('Из памяти, дел:', state.tasks.length);
 }
 
+// ===== Сервер =====
+const API = 'http://localhost:3000';
+
+async function api(path, method, data) {
+  const options = { method: method };
+
+  if (data !== undefined) {
+    options.headers = {
+      'Content-Type': 'application/json'
+    };
+    options.body = JSON.stringify(data);
+  }
+
+  const response = await fetch(API + path, options);
+
+  console.log(method, path, response.status);
+
+  if (!response.ok) {
+    throw new Error(`${method} ${path}: ошибка ${response.status}`);
+  }
+
+  return await response.json();
+}
+
+async function loadTasks() {
+  showStatus('Загрузка…');
+
+  try {
+    state.tasks = await api('/tasks', 'GET');
+
+    showStatus('');
+    render();
+  } catch (error) {
+    showStatus('Не удалось загрузить дела');
+    console.log('Ошибка загрузки:', error.message);
+  }
+}
+
 // ===== Запуск =====
-load();
-render();
+loadTasks();
