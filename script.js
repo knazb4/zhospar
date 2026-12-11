@@ -146,6 +146,7 @@ tasksList.addEventListener('click', (event) => {
     showToast(`Удалено: ${task.title}`);
   }
 
+  save();
   render();
 });
 
@@ -187,8 +188,37 @@ taskForm.addEventListener('submit', (event) => {
 
   showToast(`Добавлено: ${task.title}`);
 
+  save();
   render();
 });
 
+// ===== Память: localStorage =====
+const KEY = 'zhospar-tasks';
+
+function save() {
+  const data = {
+    tasks: state.tasks,
+    nextId: state.nextId
+  };
+
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function load() {
+  const text = localStorage.getItem(KEY);
+
+  if (text === null) {
+    return;
+  }
+
+  const data = JSON.parse(text);
+
+  state.tasks = data.tasks;
+  state.nextId = data.nextId;
+
+  console.log('Из памяти, дел:', state.tasks.length);
+}
+
 // ===== Запуск =====
+load();
 render();
