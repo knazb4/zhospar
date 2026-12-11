@@ -39,6 +39,11 @@ const emptyEl = document.querySelector('#empty');
 
 // ===== Отрисовка: state → страница =====
 function render() {
+  tasksList.innerHTML = '';
+
+state.tasks.forEach((task) => {
+  tasksList.append(createCard(task));
+});
   const total = state.tasks.length;
 
   const done = state.tasks.filter((task) => task.done).length;
@@ -51,6 +56,54 @@ function render() {
   );
 
   emptyEl.hidden = total > 0;
+}
+
+// ===== Карточка =====
+function makeButton(className, action, text) {
+  const button = document.createElement('button');
+  button.className = className;
+  button.dataset.action = action;
+  button.textContent = text;
+  return button;
+}
+
+function createCard(task) {
+  const li = document.createElement('li');
+  li.className = 'card';
+  li.dataset.id = task.id;
+  li.classList.toggle('is-done', task.done);
+
+  const tag = document.createElement('p');
+  tag.className = 'card-tag';
+  tag.textContent = task.done ? 'Сделано' : 'Надо сделать';
+
+  const title = document.createElement('h3');
+  title.className = 'card-title';
+  title.textContent = task.title;
+
+  const day = document.createElement('p');
+  day.className = 'card-day';
+  day.textContent = task.day;
+
+  const actions = document.createElement('div');
+  actions.className = 'card-actions';
+
+  const toggleButton = makeButton(
+    'btn',
+    'toggle',
+    task.done ? 'Вернуть' : 'Готово ✓'
+  );
+
+  const deleteButton = makeButton(
+    'btn btn-danger',
+    'delete',
+    'Удалить'
+  );
+
+  actions.append(toggleButton, deleteButton);
+  li.append(tag, title, day, actions);
+
+  return li;
 }
 
 // ===== Запуск =====
