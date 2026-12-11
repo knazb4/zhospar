@@ -126,7 +126,7 @@ searchInput.addEventListener('input', () => {
 });
 
 // ===== Кнопки на карточке: делегирование =====
-tasksList.addEventListener('click', (event) => {
+tasksList.addEventListener('click', async (event) => {
   const btn = event.target.closest('[data-action]');
 
   if (btn === null) return;
@@ -137,17 +137,24 @@ tasksList.addEventListener('click', (event) => {
 
   if (!task) return;
 
-  if (btn.dataset.action === 'toggle') {
-    task.done = !task.done;
-  }
+  try {
+    if (btn.dataset.action === 'toggle') {
+      await api(`/tasks/${id}`, 'PATCH', {
+        done: !task.done
+      });
+    }
 
-  if (btn.dataset.action === 'delete') {
-    state.tasks = state.tasks.filter((item) => item.id !== id);
-    showToast(`Удалено: ${task.title}`);
-  }
+    if (btn.dataset.action === 'delete') {
+      await api(`/tasks/${id}`, 'DELETE');
+      showToast(`Удалено: ${task.title}`);
+    }
 
-  save();
-  render();
+    await loadTasks();
+
+  } catch (error) {
+    showToast('Не удалось изменить дело');
+    console.log('Ошибка изменения:', error.message);
+  }
 });
 
 // ===== Форма: чтение данных =====
@@ -170,7 +177,7 @@ function readForm() {
 }
 
 // ===== Форма: добавление дела =====
-taskForm.addEventListener('submit', (event) => {
+taskForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const task = readForm();
@@ -179,45 +186,20 @@ taskForm.addEventListener('submit', (event) => {
     return;
   }
 
-  task.id = state.nextId;
-  state.nextId += 1;
+  try {
+    const saved = await api('/tasks', 'POST', task);
 
-  state.tasks.push(task);
+    taskForm.reset();
+    showToast(`Добавлено дело №${saved.id}`);
 
-  taskForm.reset();
+    await loadTasks();
 
-  showToast(`Добавлено: ${task.title}`);
-
-  save();
-  render();
+  } catch (error) {
+    formNote.textContent = 'Не удалось добавить дело';
+    console.log('Ошибка добавления:', error.message);
+  }
 });
 
-// ===== Память: localStorage =====
-const KEY = 'zhospar-tasks';
-
-function save() {
-  const data = {
-    tasks: state.tasks,
-    nextId: state.nextId
-  };
-
-  localStorage.setItem(KEY, JSON.stringify(data));
-}
-
-function load() {
-  const text = localStorage.getItem(KEY);
-
-  if (text === null) {
-    return;
-  }
-
-  const data = JSON.parse(text);
-
-  state.tasks = data.tasks;
-  state.nextId = data.nextId;
-
-  console.log('Из памяти, дел:', state.tasks.length);
-}
 
 // ===== Сервер =====
 const API = 'http://localhost:3000';
