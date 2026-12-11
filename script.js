@@ -36,12 +36,21 @@ function showStatus(text) {
 const statsEl = document.querySelector('#stats');
 const tasksList = document.querySelector('#tasks');
 const emptyEl = document.querySelector('#empty');
+const searchInput = document.querySelector('#search');
 
 // ===== Отрисовка: state → страница =====
+// ===== Поиск =====
+function visibleTasks() {
+  return state.tasks.filter((task) => {
+    return task.title.toLowerCase().includes(state.query);
+  });
+}
 function render() {
   tasksList.innerHTML = '';
 
-state.tasks.forEach((task) => {
+const shown = visibleTasks();
+
+shown.forEach((task) => {
   tasksList.append(createCard(task));
 });
   const total = state.tasks.length;
@@ -55,7 +64,7 @@ state.tasks.forEach((task) => {
     total > 0 && done === total
   );
 
-  emptyEl.hidden = total > 0;
+  emptyEl.hidden = shown.length > 0;
 }
 
 // ===== Карточка =====
@@ -105,6 +114,14 @@ function createCard(task) {
 
   return li;
 }
+
+searchInput.addEventListener('input', () => {
+  state.query = searchInput.value.trim().toLowerCase();
+
+  console.log('Поиск:', state.query);
+
+  render();
+});
 
 // ===== Запуск =====
 render();
