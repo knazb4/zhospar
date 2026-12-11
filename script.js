@@ -200,7 +200,6 @@ taskForm.addEventListener('submit', async (event) => {
   }
 });
 
-
 // ===== Сервер =====
 const API = 'http://localhost:3000';
 
@@ -229,7 +228,7 @@ async function loadTasks() {
   showStatus('Загрузка…');
 
   try {
-    state.tasks = await api('/tasks', 'GET');
+    state.tasks = await api(tasksPath(), 'GET');
 
     showStatus('');
     render();
@@ -239,5 +238,32 @@ async function loadTasks() {
   }
 }
 
+// ===== Фильтр по дню =====
+const dayFilter = document.querySelector('#day-filter');
+const DAY_KEY = 'zhospar-day';
+
+function tasksPath() {
+  if (state.day === '') {
+    return '/tasks';
+  }
+
+  return `/tasks?day=${state.day}`;
+}
+
+dayFilter.addEventListener('change', () => {
+  state.day = dayFilter.value;
+
+  localStorage.setItem(DAY_KEY, state.day);
+
+  loadTasks();
+});
+
 // ===== Запуск =====
+const savedDay = localStorage.getItem(DAY_KEY);
+
+if (savedDay !== null) {
+  state.day = savedDay;
+  dayFilter.value = savedDay;
+}
+
 loadTasks();
