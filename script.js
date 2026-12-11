@@ -32,4 +32,26 @@ function showStatus(text) {
   statusEl.hidden = text === '';
 }
 
+// ===== Элементы =====
+const statsEl = document.querySelector('#stats');
+const tasksList = document.querySelector('#tasks');
+const emptyEl = document.querySelector('#empty');
+
+// ===== Отрисовка: state → страница =====
+function render() {
+  const total = state.tasks.length;
+
+  const done = state.tasks.filter((task) => task.done).length;
+
+  statsEl.textContent = `Дел: ${total} · сделано: ${done}`;
+
+  statsEl.classList.toggle(
+    'is-all-done',
+    total > 0 && done === total
+  );
+
+  emptyEl.hidden = total > 0;
+}
+
 // ===== Запуск =====
+render();
