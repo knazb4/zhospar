@@ -258,6 +258,32 @@ dayFilter.addEventListener('change', () => {
   loadTasks();
 });
 
+// ===== Шаг 9. Убрать сделанные дела =====
+const clearBtn = document.querySelector('#clear-done');
+
+clearBtn.addEventListener('click', async () => {
+  clearBtn.disabled = true;
+
+  try {
+    const done = await api('/tasks?done=true', 'GET');
+
+    for (const task of done) {
+      await api(`/tasks/${task.id}`, 'DELETE');
+    }
+
+    showToast(`Убрано дел: ${done.length}`);
+
+    await loadTasks();
+
+  } catch (error) {
+    showToast('Не удалось убрать дела');
+    console.log('Ошибка:', error.message);
+
+  } finally {
+    clearBtn.disabled = false;
+  }
+});
+
 // ===== Запуск =====
 const savedDay = localStorage.getItem(DAY_KEY);
 
