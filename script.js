@@ -37,6 +37,8 @@ const statsEl = document.querySelector('#stats');
 const tasksList = document.querySelector('#tasks');
 const emptyEl = document.querySelector('#empty');
 const searchInput = document.querySelector('#search');
+const taskForm = document.querySelector('#task-form');
+const formNote = document.querySelector('#form-note');
 
 // ===== Отрисовка: state → страница =====
 // ===== Поиск =====
@@ -143,6 +145,47 @@ tasksList.addEventListener('click', (event) => {
     state.tasks = state.tasks.filter((item) => item.id !== id);
     showToast(`Удалено: ${task.title}`);
   }
+
+  render();
+});
+
+// ===== Форма: чтение данных =====
+function readForm() {
+  const title = taskForm.elements.title.value.trim();
+  const day = taskForm.elements.day.value;
+
+  if (title === '') {
+    formNote.textContent = 'Напишите, что нужно сделать';
+    return null;
+  }
+
+  formNote.textContent = '';
+
+  return {
+    title: title,
+    day: day,
+    done: false
+  };
+}
+
+// ===== Форма: добавление дела =====
+taskForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const task = readForm();
+
+  if (task === null) {
+    return;
+  }
+
+  task.id = state.nextId;
+  state.nextId += 1;
+
+  state.tasks.push(task);
+
+  taskForm.reset();
+
+  showToast(`Добавлено: ${task.title}`);
 
   render();
 });
