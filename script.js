@@ -111,7 +111,13 @@ function createCard(task) {
     'Удалить'
   );
 
-  actions.append(toggleButton, deleteButton);
+  const renameButton = makeButton(
+  'btn-link',
+  'rename',
+  'Изменить'
+);
+
+  actions.append(toggleButton, deleteButton, renameButton);
   li.append(tag, title, day, actions);
 
   return li;
@@ -132,7 +138,6 @@ tasksList.addEventListener('click', async (event) => {
   if (btn === null) return;
 
   const id = Number(btn.closest('.card').dataset.id);
-
   const task = state.tasks.find((item) => item.id === id);
 
   if (!task) return;
@@ -147,6 +152,20 @@ tasksList.addEventListener('click', async (event) => {
     if (btn.dataset.action === 'delete') {
       await api(`/tasks/${id}`, 'DELETE');
       showToast(`Удалено: ${task.title}`);
+    }
+
+    if (btn.dataset.action === 'rename') {
+      const newTitle = prompt('Новое название:', task.title);
+
+      if (newTitle === null || newTitle.trim() === '') {
+        return;
+      }
+
+      await api(`/tasks/${id}`, 'PATCH', {
+        title: newTitle.trim()
+      });
+
+      showToast('Название изменено');
     }
 
     await loadTasks();
